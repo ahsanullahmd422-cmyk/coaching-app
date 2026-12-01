@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Md Ehsanullah Coaching Center - Attendance</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#000000">
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #111111;
+            --text-color: #ffffff;
+            --accent-color: #ff2a2a;
+            --border-color: #2c2c2c;
+            --success-color: #00c853;
+            --warning-color: #ffab00;
+        }
+
+        [data-theme="dark-blue"] {
+            --bg-color: #0a192f;
+            --card-bg: #112240;
+            --text-color: #e6f1ff;
+            --accent-color: #64ffda;
+            --border-color: #233554;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --accent-color: #d32f2f;
+            --border-color: #dddddd;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding-bottom: 70px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .overlay {
+            background-color: rgba(0, 0, 0, 0.75);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        [data-theme="light"] .overlay {
+            background-color: rgba(255, 255, 255, 0.85);
+        }
+
+        header {
+            text-align: center;
+            padding: 15px 10px;
+            border-bottom: 2px solid var(--accent-color);
+            margin-bottom: 15px;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: space-around;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .nav-tabs button {
+            flex: 1;
+            padding: 12px 5px;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .nav-tabs button.active {
+            background: var(--accent-color);
+            color: #ffffff;
+        }
+
+        [data-theme="dark-blue"] .nav-tabs button.active {
+            color: #0a192f;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: #fff;
+            width: 100%;
+        }
+
+        [data-theme="dark-blue"] .btn-primary {
+            color: #0a192f;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: #fff;
+        }
+
+        .btn-danger {
+            background: #d50000;
+            color: #fff;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: #000;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .student-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+            gap: 10px;
+        }
+
+        .student-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-info strong {
+            display: block;
+            font-size: 1rem;
+        }
+
+        .student-info span {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .warning-badge {
+            background: #ff1744;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* Toast & Undo */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #222;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--accent-color);
+            display: none;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        /* Modal for ID Card & Lock */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 350px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .id-card-box {
+            border: 2px dashed var(--accent-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            background: var(--bg-color);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: var(--bg-color);
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="overlay">
+    <header>
+        <h1>Md Ehsanullah Coaching Center</h1>
+        <p id="currentDateDisplay"></p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <button class="active" onclick="switchTab('attendance')">अटेंडेंस</button>
+        <button onclick="switchTab('students')">स्टूडेंट्स</button>
+        <button onclick="switchTab('reports')">रिपोर्ट/नोटिस</button>
+        <button onclick="switchTab('settings')">सेटिंग्स</button>
+    </div>
+
+    <!-- 1. ATTENDANCE SECTION -->
+    <div id="attendance" class="section active">
+        <div class="card">
+            <h3>आज की हाजिरी (One-Tap)</h3>
+            <select id="attBatchSelect" onchange="renderAttendanceList()"></select>
+            <input type="date" id="attDate" onchange="renderAttendanceList()">
+            
+            <div class="stats-bar">
+                <span>कुल: <strong id="statTotal">0</strong></span>
+                <span style="color: var(--success-color);">उपस्थित (P): <strong id="statPresent">0</strong></span>
+                <span style="color: var(--accent-color);">अनुपस्थित (A): <strong id="statAbsent">0</strong></span>
+            </div>
+
+            <div id="attendanceList"></div>
+        </div>
+    </div>
+
+    <!-- 2. STUDENTS & BATCHES SECTION -->
+    <div id="students" class="section">
+        <div class="card">
+            <h3>नया बैच जोड़ें</h3>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="newBatchName" placeholder="बैच का नाम (जैसे: Class 10th Morning)">
+                <button class="btn btn-primary" style="width: auto; height: 42px;" onclick="addBatch()">जोड़ें</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>नया स्टूडेंट जोड़ें</h3>
+            <select id="stuBatchSelect"></select>
+            <input type="text" id="stuRoll" placeholder="रोल नंबर (Roll No)">
+            <input type="text" id="stuName" placeholder="स्टूडेंट का पूरा नाम">
+            <input type="tel" id="stuPhone" placeholder="पैरेंट का WhatsApp नंबर (91 के साथ, जैसे 919876543210)">
+            <button class="btn btn-primary" onclick="addStudent()">स्टूडेंट सेव करें</button>
+        </div>
+
+        <div class="card">
+            <h3>स्टूडेंट लिस्ट और ID कार्ड</h3>
+            <select id="filterBatchSelect" onchange="renderStudentList()"></select>
+            <div id="studentList"></div>
+        </div>
+    </div>
+
+    <!-- 3. REPORTS & NOTICES SECTION -->
+    <div id="reports" class="section">
+        <div class="card">
+            <h3>3-दिन लगातार अनुपस्थित अलर्ट</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 10px; opacity: 0.8;">जो छात्र पिछले 3 दिनों से लगातार Absent हैं:</p>
+            <div id="threeDayWarningList"></div>
+        </div>
+
+        <div class="card">
+            <h3>सभी पैरेंट्स को नोटिस भेजें</h3>
+            <select id="noticeBatchSelect"></select>
+            <textarea id="noticeText" rows="3" placeholder="यहाँ अपना संदेश लिखें (जैसे: कल कोचिंग बंद रहेगी)..."></textarea>
+            <button class="btn btn-success" style="width: 100%;" onclick="sendBulkNotice()">WhatsApp पर नोटिस भेजें</button>
+        </div>
+    </div>
+
+    <!-- 4. SETTINGS SECTION -->
+    <div id="settings" class="section">
+        <div class="card">
+            <h3>पासवर्ड लॉक (Security)</h3>
+            <input type="password" id="appPasswordInput" placeholder="नया पासवर्ड सेट करें (हटाने के लिए खाली छोड़ें)">
+            <button class="btn btn-primary" onclick="savePassword()">पासवर्ड सेव करें</button>
+        </div>
+
+        <div class="card">
+            <h3>डेटा बैकअप और रिस्टोर (JSON)</h3>
+            <button class="btn btn-success" style="width: 100%; margin-bottom: 10px;" onclick="exportBackup()">बैकअप डाउनलोड करें (JSON)</button>
+            <input type="file" id="importFile" accept=".json" onchange="importBackup(event)">
+        </div>
+
+        <!-- Themes & Background at the Bottom of Settings -->
+        <div class="card">
+            <h3>थीम और बैकग्राउंड (Appearance)</h3>
+            <label style="font-size: 0.85rem; display: block; margin-bottom: 5px;">ऐप थीम चुनें:</label>
+            <select id="themeSelect" onchange="changeTheme(this.value)">
+                <option value="black">Default Black (White & Red Text)</option>
+                <option value="dark-blue">Midnight Blue & Neon</option>
+                <option value="light">Classic Light Mode</option>
+            </select>
+
+            <label style="font-size: 0.85rem; display: block; margin: 10px 0 5px;">गैलरी से बैकग्राउंड फोटो लगाएं:</label>
+            <input type="file" accept="image/*" onchange="setCustomBg(event)">
+            <button class="btn btn-danger btn-sm" style="width: 100%;" onclick="removeCustomBg()">बैकग्राउंड फोटो हटाएं</button>
+        </div>
+    </div>
+</div>
+
+<!-- 5-Second Undo Toast -->
+<div id="toast">
+    <span id="toastMsg">अटेंडेंस मार्क हो गई</span>
+    <button class="btn btn-warning btn-sm" onclick="undoLastAction()">UNDO</button>
+</div>
+
+<!-- Digital ID Card Modal -->
+<div id="idCardModal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: var(--accent-color);">DIGITAL ID CARD</h3>
+        <div class="id-card-box" id="idCardContent"></div>
+        <button class="btn btn-primary" onclick="closeModal('idCardModal')">बंद करें</button>
+    </div>
+</div>
+
+<!-- App Lock Modal -->
+<div id="lockModal" class="modal">
+    <div class="modal-content">
+        <h3 style="color: var(--accent-color); margin-bottom: 10px;">ऐप लॉक है</h3>
+        <p style="font-size: 0.85rem; margin-bottom: 15px;">Md Ehsanullah Coaching Center</p>
+        <input type="password" id="unlockInput" placeholder="पासवर्ड दर्ज करें">
+        <button class="btn btn-primary" onclick="unlockApp()">अनलॉक करें</button>
+    </div>
+</div>
+
+<script>
+    // Service Worker Registration for Offline PWA
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(err => console.log('SW Error:', err));
+    }
+
+    // Default App State
+    let appData = JSON.parse(localStorage.getItem('ehsanCoachingData')) || {
+        batches: ['Morning Batch', 'Evening Batch'],
+        students: [],
+        attendance: {}, // Format: { "YYYY-MM-DD": { "studentId": "P" or "A" } }
+        theme: 'black',
+        bgImage: '',
+        password: ''
+    };
+
+    let lastAction = null;
+    let undoTimer = null;
+
+    // Initialize App
+    window.onload = function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('attDate').value = today;
+        document.getElementById('currentDateDisplay').innerText = "तारीख: " + new Date().toLocaleDateString('hi-IN');
+
+        // Apply Theme & Background
+        applyTheme(appData.theme);
+        if (appData.bgImage) {
+            document.body.style.backgroundImage = `url(${appData.bgImage})`;
+        }
+
+        // Check Password Lock
+        if (appData.password) {
+            document.getElementById('lockModal').style.display = 'flex';
+        }
+
+        updateBatchDropdowns();
+        renderAttendanceList();
+        renderStudentList();
+        checkThreeDayWarnings();
+    };
+
+    function saveData() {
+        localStorage.setItem('ehsanCoachingData', JSON.stringify(appData));
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav-tabs button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+
+        if (tabId === 'reports') checkThreeDayWarnings();
+    }
+
+    // Batch Management
+    function addBatch() {
+        const name = document.getElementById('newBatchName').value.trim();
+        if (!name) return alert("कृपया बैच का नाम लिखें!");
+        if (!appData.batches.includes(name)) {
+            appData.batches.push(name);
+            saveData();
+            updateBatchDropdowns();
+            document.getElementById('newBatchName').value = '';
+            alert("नया बैच जुड़ गया!");
+        } else {
+            alert("यह बैच पहले से मौजूद है।");
+        }
+    }
+
+    function updateBatchDropdowns() {
+        const selects = ['attBatchSelect', 'stuBatchSelect', 'filterBatchSelect', 'noticeBatchSelect'];
+        selects.forEach(id => {
+            const el = document.getElementById(id);
+            el.innerHTML = '';
+            appData.batches.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b;
+                opt.innerText = b;
+                el.appendChild(opt);
+            });
+        });
+    }
+
+    // Student Management
+    function addStudent() {
+        const batch = document.getElementById('stuBatchSelect').value;
+        const roll = document.getElementById('stuRoll').value.trim();
+        const name = document.getElementById('stuName').value.trim();
+        const phone = document.getElementById('stuPhone').value.trim();
+
+        if (!roll || !name || !phone) return alert("सभी जानकारी भरें!");
+
+        const newStu = {
+            id: 'STU_' + Date.now(),
+            batch,
+            roll,
+            name,
+            phone
+        };
+
+        appData.students.push(newStu);
+        saveData();
+        
+        document.getElementById('stuRoll').value = '';
+        document.getElementById('stuName').value = '';
+        document.getElementById('stuPhone').value = '';
+        
+        renderStudentList();
+        renderAttendanceList();
+        alert("स्टूडेंट जोड़ दिया गया!");
+    }
+
+    function deleteStudent(id) {
+        if (confirm("क्या आप वाकई इस स्टूडेंट को डिलीट करना चाहते हैं?")) {
+            appData.students = appData.students.filter(s => s.id !== id);
+            saveData();
+            renderStudentList();
+            renderAttendanceList();
+        }
+    }
+
+    function renderStudentList() {
+        const batch = document.getElementById('filterBatchSelect').value;
+        const container = document.getElementById('studentList');
+        container.innerHTML = '';
+
+        const filtered = appData.students.filter(s => s.batch === batch);
+        if (filtered.length === 0) {
+            container.innerHTML = '<p style="opacity:0.7; font-size:0.9rem;">इस बैच में कोई स्टूडेंट नहीं है।</p>';
+            return;
+        }
+
+        filtered.forEach(s => {
+            const div = document.createElement('div');
+            div.className = 'student-item';
+            div.innerHTML = `
+                <div class="student-info">
+                    <strong>Roll ${s.roll}: ${s.name}</strong>
+                    <span>📞 ${s.phone}</span>
+                </div>
+                <div class="action-btns">
+                    <button class="btn btn-warning btn-sm" onclick="showIdCard('${s.id}')">ID कार्ड</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">हटाएं</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // One-Tap Attendance & Parent Alert
+    function renderAttendanceList() {
+        const batch = document.getElementById('attBatchSelect').value;
+        const date = document.getElementById('attDate').value;
+        const container = document.getElementById('attendanceList');
+        container.innerHTML = '';
+
+        const dayRecord = appData.attendance[date] || {};
+        const filtered = appData.students.filter(s => s.batch === batch);
+
+        let presentCount = 0;
+        let absentCount = 0;
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<p style="opacity:0.7; font-size:0.9rem;">इस बैच में कोई स्टूडेंट नहीं है। पहले स्टूडेंट्स जोड़ें।</p>';
+        }
+
+        filtered.forEach(s => {
+            const status = dayRecord[s.id];
+            if (status === 'P') presentCount++;
+            if (status === 'A') absentCount++;
+
+            const is3DayAbsent = checkStudent3DaysAbsent(s.id);
+            const warningHtml = is3DayAbsent ? `<span class="warning-badge">3-दिन Absent!</span>` : '';
+
+            const div = document.createElement('div');
+            div.className = 'student-item';
+            div.innerHTML = `
+                <div class="student-info">
+                    <strong>${s.roll}. ${s.name} ${warningHtml}</strong>
+                    <span>स्टेटस: ${status === 'P' ? '<b style="color:var(--success-color)">Present</b>' : status === 'A' ? '<b style="color:var(--accent-color)">Absent</b>' : 'Pending'}</span>
+                </div>
+                <div class="action-btns">
+                    <button class="btn btn-success btn-sm" onclick="markAttendance('${s.id}', 'P')">P</button>
+                    <button class="btn btn-danger btn-sm" onclick="markAttendance('${s.id}', 'A')">A</button>
+                    <button class="btn btn-sm" style="background:#25D366; color:#fff;" onclick="sendWhatsAppAlert('${s.id}', '${status || 'A'}')">📲</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+
+        document.getElementById('statTotal').innerText = filtered.length;
+        document.getElementById('statPresent').innerText = presentCount;
+        document.getElementById('statAbsent').innerText = absentCount;
+    }
+
+    function markAttendance(studentId, status) {
+        const date = document.getElementById('attDate').value;
+        if (!appData.attendance[date]) appData.attendance[date] = {};
+
+        // Save previous state for 5-second Undo
+        const prevStatus = appData.attendance[date][studentId];
+        lastAction = { date, studentId, prevStatus };
+
+        appData.attendance[date][studentId] = status;
+        saveData();
+        renderAttendanceList();
+
+        const student = appData.students.find(s => s.id === studentId);
+        showToast(`${student.name} को ${status === 'P' ? 'Present' : 'Absent'} मार्क किया गया`);
+    }
+
+    // 5-Second Undo Logic
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toastMsg').innerText = msg;
+        toast.style.display = 'flex';
+
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(() => {
+            toast.style.display = 'none';
+            lastAction = null;
+        }, 5000);
+    }
+
+    function undoLastAction() {
+        if (!lastAction) return;
+        const { date, studentId, prevStatus } = lastAction;
+        if (prevStatus === undefined) {
+            delete appData.attendance[date][studentId];
+        } else {
+            appData.attendance[date][studentId] = prevStatus;
+        }
+        saveData();
+        renderAttendanceList();
+        document.getElementById('toast').style.display = 'none';
+        lastAction = null;
+    }
+
+    // Parent WhatsApp Alert
+    function sendWhatsAppAlert(studentId, status) {
+        const student = appData.students.find(s => s.id === studentId);
+        const date = document.getElementById('attDate').value;
+        if (!student) return;
+
+        const statusText = status === 'P' ? 'उपस्थित (PRESENT)' : 'अनुपस्थित (ABSENT)';
+        const msg = `*Md Ehsanullah Coaching Center*\nनमस्ते, आपका बच्चा *${student.name}* (Roll: ${student.roll}) आज दिनांक ${date} को क्लास में *${statusText}* है।`;
+        
+        const url = `https://wa.me/${student.phone}?text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    }
+
+    // 3-Day Consecutive Absence Check
+    function checkStudent3DaysAbsent(studentId) {
+        const dates = Object.keys(appData.attendance).sort().reverse();
+        if (dates.length < 3) return false;
+        
+        let absentStreak = 0;
+        for (let i = 0; i < 3; i++) {
+            if (appData.attendance[dates[i]][studentId] === 'A') {
+                absentStreak++;
+            }
+        }
+        return absentStreak === 3;
+    }
+
+    function checkThreeDayWarnings() {
+        const container = document.getElementById('threeDayWarningList');
+        container.innerHTML = '';
+        let count = 0;
+
+        appData.students.forEach(s => {
+            if (checkStudent3DaysAbsent(s.id)) {
+                count++;
+                const div = document.createElement('div');
+                div.className = 'student-item';
+                div.innerHTML = `
+                    <div class="student-info">
+                        <strong>${s.name} (${s.batch})</strong>
+                        <span style="color:var(--accent-color)">लगातार 3 दिन से अनुपस्थित!</span>
+                    </div>
+                    <button class="btn btn-danger btn-sm" onclick="sendWhatsAppAlert('${s.id}', 'A')">कॉल/मैसेज</button>
+                `;
+                container.appendChild(div);
+            }
+        });
+
+        if (count === 0) {
+            container.innerHTML = '<p style="opacity:0.7; font-size:0.9rem;">कोई भी छात्र लगातार 3 दिन से अनुपस्थित नहीं है।</p>';
+        }
+    }
+
+    // Bulk Notice
+    function sendBulkNotice() {
+        const batch = document.getElementById('noticeBatchSelect').value;
+        const text = document.getElementById('noticeText').value.trim();
+        if (!text) return alert("कृपया नोटिस लिखें!");
+
+        const fullMsg = `*Md Ehsanullah Coaching Center (${batch})*\nसूचना: ${text}`;
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(fullMsg)}`, '_blank');
+    }
+
+    // Digital ID Card
+    function showIdCard(studentId) {
+        const s = appData.students.find(st => st.id === studentId);
+        if (!s) return;
+
+        document.getElementById('idCardContent').innerHTML = `
+            <h4 style="color:var(--accent-color); margin-bottom:5px;">MD EHSANULLAH COACHING CENTER</h4>
+            <p style="font-size:0.75rem; margin-bottom:10px;">Motihari, Bihar</p>
+            <hr style="border-color:var(--border-color); margin-bottom:10px;">
+            <p style="margin:5px 0;"><strong>नाम:</strong> ${s.name}</p>
+            <p style="margin:5px 0;"><strong>रोल नंबर:</strong> ${s.roll}</p>
+            <p style="margin:5px 0;"><strong>बैच:</strong> ${s.batch}</p>
+            <p style="margin:5px 0;"><strong>संपर्क:</strong> ${s.phone}</p>
+            <p style="margin-top:10px; font-size:0.7rem; opacity:0.7;">ID: ${s.id}</p>
+        `;
+        document.getElementById('idCardModal').style.display = 'flex';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    // Settings: Password, Backup, Themes & Background
+    function savePassword() {
+        const pass = document.getElementById('appPasswordInput').value.trim();
+        appData.password = pass;
+        saveData();
+        alert(pass ? "पासवर्ड लॉक सेट हो गया!" : "पासवर्ड लॉक हटा दिया गया!");
+    }
+
+    function unlockApp() {
+        const input = document.getElementById('unlockInput').value;
+        if (input === appData.password) {
+            document.getElementById('lockModal').style.display = 'none';
+        } else {
+            alert("गलत पासवर्ड!");
+        }
+    }
+
+    function exportBackup() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "Ehsan_Coaching_Backup_" + new Date().toISOString().split('T')[0] + ".json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function importBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (imported.batches && imported.students) {
+                    appData = imported;
+                    saveData();
+                    location.reload();
+                } else {
+                    alert("गलत बैकअप फाइल!");
+                }
+            } catch (err) {
+                alert("फाइल पढ़ने में त्रुटि!");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function changeTheme(themeName) {
+        appData.theme = themeName;
+        saveData();
+        applyTheme(themeName);
+    }
+
+    function applyTheme(themeName) {
+        document.documentElement.setAttribute('data-theme', themeName);
+        document.getElementById('themeSelect').value = themeName;
+    }
+
+    function setCustomBg(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            appData.bgImage = e.target.result;
+            saveData();
+            document.body.style.backgroundImage = `url(${appData.bgImage})`;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeCustomBg() {
+        appData.bgImage = '';
+        saveData();
+        document.body.style.backgroundImage = 'none';
+        alert("बैकग्राउंड फोटो हटा दी गई।");
+    }
+</script>
+
+</body>
+</html>
